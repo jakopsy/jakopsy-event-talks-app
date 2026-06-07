@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talk Event Schedule</title>
+    <style>
+        /* style.css content */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 1em 0;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #category-search {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+
+        .schedule-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .talk-card, .break-card {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .talk-card.hidden, .break-card.hidden {
+            display: none;
+        }
+
+        .time-slot {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .talk-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .talk-speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .talk-category {
+            font-size: 0.9em;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .talk-description {
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .break-card {
+            background-color: #e2f0cb;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #3f681c;
+            padding: 20px;
+        }
+
+        .break-card .time-slot {
+            color: #3f681c;
+        }
+
+        @media (max-width: 600px) {
+            #category-search {
+                width: 100%;
+            }
+            main {
+                margin: 10px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talk Event Schedule</h1>
+    </header>
+    <main>
+        <div class="search-container">
+            <input type="text" id="category-search" placeholder="Search by category...">
+        </div>
+        <div id="schedule-container" class="schedule-container">
+            <!-- Schedule will be loaded here by JavaScript -->
+        </div>
+    </main>
+    <script>
+        // script.js content
+        const talksData = [
+            {
+                title: "Introduction to Serverless Architectures",
+                speakers: ["Alice Johnson"],
+                category: ["Cloud", "Backend"],
+                description: "An overview of serverless computing, its benefits, and common use cases.",
+                duration: 60 // minutes
+            },
+            {
+                title: "Modern Frontend Frameworks: A Deep Dive into React Hooks",
+                speakers: ["Bob Williams", "Carol Davis"],
+                category: ["Frontend", "JavaScript"],
+                description: "Explore the power of React Hooks for building efficient and reusable UI components.",
+                duration: 60
+            },
+            {
+                title: "Data Visualization with D3.js and WebGL",
+                speakers: ["David Lee"],
+                category: ["Data Visualization", "Frontend"],
+                description: "Learn how to create stunning and interactive data visualizations using D3.js and WebGL.",
+                duration: 60
+            },
+            {
+                title: "Securing Your Node.js Applications",
+                speakers: ["Eve Martinez"],
+                category: ["Backend", "Security"],
+                description: "Best practices and common pitfalls in securing Node.js applications against various threats.",
+                duration: 60
+            },
+            {
+                title: "Containerization with Docker and Kubernetes",
+                speakers: ["Frank White", "Grace Green"],
+                category: ["DevOps", "Cloud"],
+                description: "Understand the fundamentals of Docker and Kubernetes for deploying scalable applications.",
+                duration: 60
+            },
+            {
+                title: "Machine Learning in the Browser with TensorFlow.js",
+                speakers: ["Hannah Black"],
+                category: ["AI", "JavaScript"],
+                description: "Bring machine learning models directly to the browser with TensorFlow.js for interactive experiences.",
+                duration: 60
+            }
+        ];
+
+        function generateSchedule(talks, eventStartTime = "10:00", talkDuration = 60, transitionDuration = 10, lunchDuration = 60, lunchAfterTalkIndex = 3) {
+            let currentTime = new Date(`2000/01/01 ${eventStartTime}`);
+            const schedule = [];
+            let talkIndex = 0;
+
+            function formatTime(date) {
+                return date.toTimeString().substring(0, 5);
+            }
+
+            for (let i = 0; i < talks.length + 1; i++) { // +1 for lunch slot
+                if (i === lunchAfterTalkIndex) {
+                    // Add lunch break
+                    const lunchStartTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + lunchDuration);
+                    const lunchEndTime = new Date(currentTime);
+                    schedule.push({
+                        type: "break",
+                        title: "Lunch Break",
+                        startTime: formatTime(lunchStartTime),
+                        endTime: formatTime(lunchEndTime),
+                        duration: lunchDuration
+                    });
+
+                    // Add transition after lunch
+                    currentTime.setMinutes(currentTime.getMinutes() + transitionDuration);
+                }
+
+                if (talkIndex < talks.length) {
+                    const talk = talks[talkIndex];
+                    const startTime = new Date(currentTime);
+                    currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                    const endTime = new Date(currentTime);
+
+                    schedule.push({
+                        type: "talk",
+                        ...talk,
+                        startTime: formatTime(startTime),
+                        endTime: formatTime(endTime)
+                    });
+
+                    // Add transition after talk, unless it's the last talk
+                    if (talkIndex < talks.length - 1) {
+                        currentTime.setMinutes(currentTime.getMinutes() + transitionDuration);
+                    }
+                    talkIndex++;
+                }
+            }
+            return schedule;
+        }
+
+        const eventSchedule = generateSchedule(talksData);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const categorySearchInput = document.getElementById('category-search');
+            let allScheduleData = eventSchedule; // Use directly embedded data
+
+            // Function to render the schedule
+            function renderSchedule(scheduleToRender) {
+                scheduleContainer.innerHTML = ''; // Clear previous schedule
+                scheduleToRender.forEach(item => {
+                    const card = document.createElement('div');
+                    let content = '';
+
+                    if (item.type === 'talk') {
+                        card.classList.add('talk-card');
+                        content = `
+                            <div class="time-slot">${item.startTime} - ${item.endTime}</div>
+                            <h3 class="talk-title">${item.title}</h3>
+                            <p class="talk-speakers">Speakers: ${item.speakers.join(', ')}</p>
+                            <p class="talk-category">Categories: ${item.category.join(', ')}</p>
+                            <p class="talk-description">${item.description}</p>
+                        `;
+                    } else if (item.type === 'break') {
+                        card.classList.add('break-card');
+                        content = `
+                            <div class="time-slot">${item.startTime} - ${item.endTime}</div>
+                            <h3 class="talk-title">${item.title}</h3>
+                        `;
+                    }
+                    card.innerHTML = content;
+                    scheduleContainer.appendChild(card);
+                });
+            }
+
+            // Function to filter schedule based on search input
+            categorySearchInput.addEventListener('input', (event) => {
+                const searchTerm = event.target.value.toLowerCase().trim();
+                if (!searchTerm) {
+                    renderSchedule(allScheduleData); // Show all if search term is empty
+                    return;
+                }
+
+                const filteredSchedule = allScheduleData.filter(item => {
+                    if (item.type === 'talk') {
+                        // Check if any category matches the search term
+                        const matches = item.category.some(cat => cat.toLowerCase().includes(searchTerm));
+                        return matches;
+                    }
+                    return true; // Always show breaks
+                });
+                renderSchedule(filteredSchedule);
+            });
+
+            // Initial render of the schedule
+            renderSchedule(allScheduleData);
+        });
+    </script>
+</body>
+</html>
